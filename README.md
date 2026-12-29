@@ -4,7 +4,7 @@
 
 Inspect one product view or a batch of up to 20 photos. A custom PyTorch classifier scores visible defects. Grad-CAM highlights regions that contributed to the defect logit. Streamlit serves the model on CPU.
 
-**Status** · Engineering smoke tests use temporary synthetic fixtures. Real-IAD access was blocked by HTTP 403. No real images were selected, no real model has been trained, and no accuracy or benchmark result is available. The app starts in preview mode without a bundle. No hosted deployment.
+**Status** · Engineering smoke tests use temporary synthetic fixtures. Real-IAD access was approved. A separate real-data audit selected 40,000 unique eligible views from 9,397 specimen groups. See the verification record for counts. GPU training is pending; no model has been trained and no real accuracy or benchmark result is available. The app starts in preview mode without a bundle. No hosted deployment.
 
 [Model card](docs/model-card.md) · [Checks and comparison](reports/verification.md) · [Interview notes](docs/interview.md) · [GPU notebook](notebooks/InspectIQ.ipynb)
 
