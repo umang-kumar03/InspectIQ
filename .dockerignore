@@ -1,0 +1,6 @@
+**
+!app.py
+!requirements.txt
+!src/inspectiq/__init__.py
+!src/inspectiq/inference.py
+!.streamlit/config.toml

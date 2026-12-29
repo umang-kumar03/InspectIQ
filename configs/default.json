@@ -1,0 +1,1 @@
+{"seed":42,"target":40000,"batch":32,"epochs":30,"lr":0.001,"patience":5,"categories":["pcb","usb","plastic_nut","bottle_cap","switch","zipper","button_battery","audiojack"]}
