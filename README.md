@@ -4,7 +4,7 @@
 
 Inspect one product view or a batch of up to 20 photos. A custom PyTorch classifier scores visible defects. Grad-CAM highlights regions that contributed to the defect logit. Streamlit serves the model on CPU.
 
-**Status** · Engineering smoke tests use temporary synthetic fixtures. Real-IAD access was approved. A separate real-data audit selected 40,000 unique eligible views from 9,397 specimen groups. See the verification record for counts. GPU training is pending; no model has been trained and no real accuracy or benchmark result is available. The app starts in preview mode without a bundle. No hosted deployment.
+**Status** · Engineering smoke tests use temporary synthetic fixtures. Real-IAD access was approved. Two matching data audits verified 40,000 unique eligible views from 9,397 specimen groups. See the verification record for counts. GPU training is pending; no model has been trained and no real accuracy or benchmark result is available. The app starts in preview mode without a bundle. No hosted deployment.
 
 [Model card](docs/model-card.md) · [Checks and comparison](reports/verification.md) · [Interview notes](docs/interview.md) · [GPU notebook](notebooks/InspectIQ.ipynb)
 
@@ -71,7 +71,7 @@ flowchart LR
   G --> H[Private bundle and Streamlit]
 ```
 
-**Audit before interpreting results.** Check `data/downloads.json` separately from `private/audit.json`. Inspect `protocol.json`, `exclusions.json` and `manifest.json` under private. Compare several multi-camera examples to the pinned release and confirm specimen numbering restarts within each acquisition directory. The parser follows the [public loader layout](https://github.com/open-edge-platform/anomalib/blob/main/src/anomalib/data/datasets/image/realiad.py). Gated files could not be checked here. Stop if view annotations, mask conventions, resolution or physical IDs differ. Never report official benchmark scores from this custom split. See the model card for assumptions.
+**Audit before interpreting results.** Check `data/downloads.json` separately from `private/audit.json`. Inspect `protocol.json`, `exclusions.json` and `manifest.json` under private. Compare several multi-camera examples to the pinned release and confirm specimen numbering restarts within each acquisition directory. The parser follows the [public loader layout](https://github.com/open-edge-platform/anomalib/blob/main/src/anomalib/data/datasets/image/realiad.py). The authenticated download reproduced the recorded manifest SHA-256. The dataset README specifies research use only. Stop if view annotations, mask conventions, resolution or physical IDs differ. Never report official benchmark scores from this custom split. See the model card for assumptions.
 
 ## Verification and packaging
 

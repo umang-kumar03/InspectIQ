@@ -2,7 +2,7 @@
 
 ## Real-IAD
 
-The earlier unauthenticated download failed. Authorized browser access subsequently succeeded, and ten 256 × 256 category archives plus the official annotation archive were downloaded. The base annotation protocol has 151,050 view records across 30 categories. All 151,050 specimen and camera identifiers parsed; no duplicate camera keys were found within a specimen group. The ten downloaded categories contained 50,265 annotated views. Using the repository's data preparation and split routines, 42,334 decoded distinct eligible views remained after excluding 7,919 near duplicates and 12 mask conflicts.
+Authenticated Hub access succeeded at dataset revision `6713deac4c5fb286c2139b2d674258a25af5ddde`. All ten category ZIPs and the official annotation ZIP matched their published sizes and SHA-256 hashes. The release README specifies research use only and the included license is CC BY-NC-SA 4.0. The base annotation protocol has 151,050 view records across 30 categories. All 151,050 specimen and camera identifiers parsed; no duplicate camera keys were found within a specimen group. The ten downloaded categories contained 50,265 annotated views. Using the repository's data preparation and split routines, 42,334 decoded distinct eligible views remained after excluding 7,919 near duplicates and 12 mask conflicts.
 
 | Split | Images | Normal | Defective | Specimen groups |
 |---|---:|---:|---:|---:|
@@ -11,7 +11,15 @@ The earlier unauthenticated download failed. Authorized browser access subsequen
 | Test | 5,992 | 3,720 | 2,272 | 1,407 |
 | Total | 40,000 | 24,815 | 15,185 | 9,397 |
 
-All 40,000 selected views passed the grouped audit, including disjoint specimen IDs, paths and decoded image hashes. The manifest SHA-256 is `641fb447c6f16341be4593dbfa569cd573b6bf3eb935ba8c89459cc7582a97bd`. These are audited data preparation counts, not model evaluation results. The private image data and manifest are excluded from GitHub. The data-only routines were executed independently of the PyTorch model imports because the audit workspace has no GPU or training environment. The Colab notebook must reproduce its own audit before training. Google authentication remains pending. No real MLflow run IDs, export, winner, latency or test metrics exist.
+All 40,000 selected views passed the grouped audit, including disjoint specimen IDs, paths and decoded image hashes. The manifest SHA-256 is `641fb447c6f16341be4593dbfa569cd573b6bf3eb935ba8c89459cc7582a97bd`. These are audited data preparation counts, not model evaluation results. The private image data and manifest are excluded from GitHub.
+
+## Independent reproduction
+
+The repository pipeline at `f5c727c` reproduced the same manifest hash from the protected files. All selected views measured 256 × 256. The training loader returned an RGB tensor of shape (3, 256, 256). A private training contact sheet and class chart were generated. Local MLflow experiment `InspectIQ-data`, run `d0c9493074d044e3a45e37a6748021f9`, finished with aggregate audit counts and the manifest hash. No images were logged.
+
+## Model evaluation
+
+GPU training remains pending. No model runs, checkpoint winner, held-out performance, latency or trained bundle are available.
 
 | Blocks | Validation AP | Defect F1 | Recall | Threshold |
 |---|---|---|---|---|
