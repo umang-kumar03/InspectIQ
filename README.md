@@ -94,7 +94,7 @@ docker run --rm -p 127.0.0.1:8501:8501 -v "$PWD/artifacts:/app/artifacts:ro" ins
 
 In another terminal use `curl -fsS http://127.0.0.1:8501/_stcore/health`. A healthy server can still be in preview mode.
 
-**Community Cloud** · Choose [this repository](https://github.com/umang-kumar03/Retail-Sales-Forecasting-using-Data-Science-Machine-Learning-Project-), branch `main`, entry point `app.py`, Python 3.12. Use a private app with authorized viewers. If permitted, supply a short-lived HTTPS signed URL to the bundle as top-level secret `BUNDLE_URL` and its independently verified lowercase SHA-256 as `BUNDLE_SHA256`. Compute it locally with `sha256sum artifacts/bundle.pt`. Never put links or credentials in Git. The app verifies up to 32 MiB in memory. No dataset or training job is needed at startup.
+**Community Cloud** · Choose [this repository](https://github.com/umang-kumar03/InspectIQ), branch `main`, entry point `app.py`, Python 3.12. Use a private app with authorized viewers. If permitted, supply a short-lived HTTPS signed URL to the bundle as top-level secret `BUNDLE_URL` and its independently verified lowercase SHA-256 as `BUNDLE_SHA256`. Compute it locally with `sha256sum artifacts/bundle.pt`. Never put links or credentials in Git. The app verifies up to 32 MiB in memory. No dataset or training job is needed at startup.
 
 ## Repository map
 
