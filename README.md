@@ -139,3 +139,15 @@ In another terminal use `curl -fsS http://127.0.0.1:8501/_stcore/health`. A heal
 | src/inspectiq/train.py | Training, MLflow, model selection and evaluation |
 | configs, scripts, notebooks | Defaults, command-line pipeline and Colab |
 | tests, reports, docs | Offline checks, evidence and interpretation |
+
+### HTTPS reverse proxies
+
+A successful health check alone can hide a failed Streamlit WebSocket. Forward the original Host and Origin, keep the WebSocket upgrade headers on `/_stcore/stream`, and route uploads and other paths to the same instance. If the proxy rewrites Host, explicitly configure the public hostname so Streamlit can validate the origin without trying to discover its external IP. The following Compose profile assumes an authenticated HTTPS proxy on port 443. Restrict backend port access to that proxy. The model directory must contain only the private bundle and allow read access for container UID 10001.
+
+```bash
+export INSPECTIQ_HOST=your-private-app.example.org
+export INSPECTIQ_WEIGHTS="$PWD/artifacts"
+docker compose -f compose.preview.yaml up -d --build
+```
+
+Replace the example hostname with the exact hostname shown by your proxy. Use no scheme, path or port. Keep CORS and XSRF protection enabled. Verify a 101 response on the WebSocket and a completed inspection after sign-in. This profile is for Docker only. Streamlit Community Cloud manages its own proxy and hostname.

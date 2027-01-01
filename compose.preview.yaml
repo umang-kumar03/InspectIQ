@@ -1,0 +1,20 @@
+# For an authenticated HTTPS reverse proxy on port 443.
+services:
+  inspectiq:
+    build: .
+    image: inspectiq:verified
+    restart: unless-stopped
+    ports:
+      - "${INSPECTIQ_PORT:-8501}:8501"
+    environment:
+      STREAMLIT_BROWSER_SERVER_ADDRESS: "${INSPECTIQ_HOST:?Set the external HTTPS hostname without scheme or port}"
+      STREAMLIT_BROWSER_SERVER_PORT: "443"
+      STREAMLIT_SERVER_ENABLE_CORS: "true"
+      STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION: "true"
+    volumes:
+      - type: bind
+        source: "${INSPECTIQ_WEIGHTS:-./artifacts}"
+        target: /app/artifacts
+        read_only: true
+        bind:
+          create_host_path: false
