@@ -4,7 +4,32 @@
 
 Inspect one product view or a batch of up to 20 photos. A custom PyTorch classifier scores visible defects. Grad-CAM highlights regions that contributed to the defect logit. Streamlit serves the model on CPU.
 
-**Status** · Engineering smoke tests use temporary synthetic fixtures. Real-IAD access was approved. Two matching data audits verified 40,000 unique eligible views from 9,397 specimen groups. See the verification record for counts. GPU training is pending; no model has been trained and no real accuracy or benchmark result is available. The app starts in preview mode without a bundle. No hosted deployment.
+## Verified Real-IAD results
+
+The **5-block CNN** achieved **82.04% accuracy** and **76.82% defect F1** on 5,992 held-out views. This is a custom supervised experiment across 10 product categories. The split keeps all views of each physical specimen together. Across 9,397 specimens, 27,979 views went to training and 6,029 to validation.
+
+| CNN | Parameters | Validation AP | Validation F1 | Recall | Threshold |
+|---|---:|---:|---:|---:|---:|
+| 3 blocks | 93,825 | 70.07% | 63.61% | 84.39% | 0.4166 |
+| 4 blocks | 315,649 | 83.41% | 75.16% | 81.65% | 0.4439 |
+| **5 blocks** | **758,849** | **84.76%** | **77.23%** | **78.20%** | **0.5455** |
+
+The 5-block model had the highest validation defect F1. The 3-block model caught more defective views on validation but raised 1,857 false alarms, compared with 558 for the selected model. The exported bundle retains the full validation cutoff.
+
+| Test metric | Value |
+|---|---:|
+| Accuracy | 82.04% |
+| ROC-AUC | 89.85% |
+| Precision | 75.23% |
+| Recall | 78.48% |
+| Defect F1 | 76.82% |
+| Macro F1 | 81.08% |
+| Average precision | 84.22% |
+| Mean CPU forward pass | 46.21 ms |
+
+Of 2,272 defective views, the model flagged 1,783 and missed 489. It incorrectly flagged 587 of 3,720 normal views. Human review remains important. The latency comes from the Colab x86_64 CPU benchmark with four threads, batch size one, five warm-ups and 30 timed forwards. It excludes image decoding, Grad-CAM and UI overhead.
+
+The private research deployment uses the trained bundle. A fresh clone opens in preview mode until an authorized bundle is supplied. No restricted data or weights are distributed in this repository.
 
 [Model card](docs/model-card.md) · [Checks and comparison](reports/verification.md) · [Interview notes](docs/interview.md) · [GPU notebook](notebooks/InspectIQ.ipynb)
 
@@ -28,7 +53,15 @@ python -m pip install -r requirements.txt
 streamlit run app.py --server.address 0.0.0.0 --server.port 8501
 ```
 
-Use port 8501 in a trusted environment. Place an authorized export at `artifacts/bundle.pt` or set `INSPECTIQ_BUNDLE` to its path. Upload JPEG or PNG files, at most 10 MB and 16 megapixels each. Single downloads a CSV and, when available, a heatmap in a ZIP. Batch exports per-file outcomes. Photos stay in session memory. Do not expose this development server to untrusted traffic.
+Use port 8501 in a trusted environment. Place an authorized export at `artifacts/bundle.pt` or set `INSPECTIQ_BUNDLE` to its path. The app verifies the release SHA-256 before loading. For a different trusted export, set `BUNDLE_SHA256` to its independently verified digest. Upload JPEG or PNG files, at most 10 MB and 16 megapixels each. Single downloads a CSV and, when available, a heatmap in a ZIP. Batch exports per-file outcomes. Photos stay in session memory. Do not expose this development server to untrusted traffic.
+
+## Verify an existing private run
+
+With the training dependencies installed, put the extracted Colab output in `private/colab/run` and use the independently audited `private/manifest.json` as reference. This command checks all three MLflow runs, the winner, the bundle and the saved predictions without fitting any models.
+
+```bash
+python -m scripts.verify_run private/colab/run
+```
 
 ## Training from scratch
 

@@ -1,4 +1,6 @@
-import hashlib, os
+import hashlib
+import io
+import os
 from pathlib import Path
 import streamlit as st
 import torch
@@ -40,11 +42,14 @@ h1{letter-spacing:-1.6px!important;font-size:clamp(32px,4vw,48px)!important;padd
 )
 
 
+# The weights stay private. Pin the reviewed Colab export by default.
+RELEASE_SHA256 = "207105096343c36f301a96e0b1077da15c82d27a76d858be08feff2757493fad"
+
+
 @st.cache_resource
-def resource(path, stamp):
+def resource(path, expected, modified=None):
     torch.set_num_threads(2)
     if path == "remote":
-        import io
         import urllib.request
 
         url = os.environ["BUNDLE_URL"]
@@ -55,11 +60,14 @@ def resource(path, stamp):
             if (
                 not response.url.startswith("https://")
                 or len(blob) > 32 * 1024**2
-                or hashlib.sha256(blob).hexdigest() != stamp
+                or hashlib.sha256(blob).hexdigest() != expected
             ):
                 raise ValueError("Bundle integrity failure")
         return load(io.BytesIO(blob))
-    return load(path)
+    blob = Path(path).read_bytes()
+    if hashlib.sha256(blob).hexdigest() != expected:
+        raise ValueError("Unexpected local bundle SHA-256")
+    return load(io.BytesIO(blob))
 
 
 path = Path(os.getenv("INSPECTIQ_BUNDLE", "artifacts/bundle.pt"))
@@ -67,15 +75,16 @@ s = st.session_state
 s.setdefault("counter", 0)
 model = None
 stamp = None
+expected = os.getenv("BUNDLE_SHA256", RELEASE_SHA256)
 if path.is_file():
     try:
-        stamp = path.stat().st_mtime_ns
-        model, meta = resource(str(path), stamp)
+        stamp = (expected, path.stat().st_mtime_ns)
+        model, meta = resource(str(path), *stamp)
     except Exception:
-        st.error("Bundle incompatible. Check the exported version and weights.")
+        st.error("Bundle verification failed. Check the file and BUNDLE_SHA256.")
 elif os.getenv("BUNDLE_URL"):
     try:
-        stamp = os.environ["BUNDLE_SHA256"]
+        stamp = expected
         model, meta = resource("remote", stamp)
     except Exception:
         st.error("Could not verify the configured private bundle.")
@@ -105,7 +114,10 @@ if not model:
         "Setup required · Add a trained InspectIQ bundle at artifacts/bundle.pt to enable inspection. You can still preview images."
     )
 else:
-    st.caption("Supported products · " + ", ".join(meta["categories"]))
+    st.caption(
+        f"{meta['depth']}-block CNN · Supported products · "
+        + ", ".join(meta["categories"])
+    )
 st.markdown(
     "<style>:root{--choose:'"
     + ("Add images" if batch else "Change image")

@@ -1,6 +1,6 @@
 # InspectIQ model card
 
-**Intended use** · Assist a human inspecting a single view of a product represented in training. No model or supported categories have been established yet. A negative result only describes this view. The classifier provides neither a defect type nor pixel-level ground truth.
+**Intended use** · Assist a human inspecting a single view of a product represented in training. The selected 5-block model covers audiojack, bottle cap, button battery, end cap, eraser, PCB, plastic nut, switch, USB and zipper. Its held-out defect recall was 78.48% at a threshold of 0.54551. See the [verification report](../reports/verification.md) for category results. A negative result only describes this view. The classifier provides neither a defect type nor pixel-level ground truth.
 
 ## Data contract
 

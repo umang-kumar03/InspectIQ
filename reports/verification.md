@@ -19,20 +19,39 @@ The repository pipeline at `f5c727c` reproduced the same manifest hash from the 
 
 ## Model evaluation
 
-GPU training remains pending. No model runs, checkpoint winner, held-out performance, latency or trained bundle are available.
+The supplied Colab run used CUDA with PyTorch 2.6.0+cu124 and seed 42. Its manifest matched the independent local audit byte for byte. The ZIP passed CRC checks. The checkpoint SHA-256 digests matched the comparison records and all three MLflow artifact copies. Each state dictionary loaded strictly into its corresponding architecture.
 
-| Blocks | Validation AP | Defect F1 | Recall | Threshold |
-|---|---|---|---|---|
-| 3 | Unrun | — | — | — |
-| 4 | Unrun | — | — | — |
-| 5 | Unrun | — | — | — |
+| Blocks | MLflow run | State | Validation F1 |
+|---|---|---|---:|
+| 3 | `431e2ba7ba4742d5b2798ff7d4fdf8f1` | FINISHED | 63.61% |
+| 4 | `ad79d9b8b3804b74931d5b50b4acd6a3` | FINISHED | 75.16% |
+| 5 | `70fa1c61966d46fcb812ace52e224d87` | FINISHED | 77.23% |
 
-After training inspect private/comparison.json and private/test.json. Both include overall and category metrics. Matrix order is [[TN, FP], [FN, TP]]. AP means average precision. ROC-AUC is undefined for a one-class category. CPU timings exclude decoding and use 5 warmups and 30 timed single-image forwards. Review test-pr.png and any errors.png privately.
+The bundle matches the selected 5-block checkpoint tensor for tensor. The decision threshold is 0.5455108880996704. Recomputing overall and per-category metrics from the saved 5,992 test scores confirmed the report and the error list. See the [results table](../README.md#verified-real-iad-results).
 
-## Engineering checks
+| Actual / predicted | Normal | Defective |
+|---|---:|---:|
+| Normal | 3,133 | 587 |
+| Defective | 489 | 1,783 |
 
-- Python 3.12 CPU environment, pip check passed. Pytest output from the implementation run was `11 passed, 16 warnings in 14.46s`. Warnings came from dependencies.
-- Six temporary synthetic views, one epoch per depth, local MLflow, validation selection, locked test cache, repeat run and bundle reload. These fixtures carry no evidence about classification quality.
-- Chromium at 1440×950 and 390×844 inspected preview mode. Desktop automation exercised file upload, replacement, removal, inspection, ZIP, mixed-validity batch, Grad-CAM action, CSV and reset.
-- Docker CPU build used a BuildKit mount of the host CA bundle for TLS verification. Corrected non-root file ownership. Health endpoint returned `ok`. Verified browser inference with a temporary read-only synthetic bundle. No demo weights are included.
-- Colab GPU execution and hosted deployment have not run. The separate real-data acquisition and audit above succeeded.
+The model missed 21.52 of every 100 defective views and raised 15.78 false alarms per 100 normal views.
+
+| Category | Test views | Defect F1 | Missed defects | False alarms |
+|---|---:|---:|---:|---:|
+| audiojack | 433 | 64.81% | 58 | 18 |
+| bottle_cap | 654 | 60.00% | 94 | 70 |
+| button_battery | 666 | 89.49% | 9 | 57 |
+| end_cap | 685 | 81.87% | 19 | 105 |
+| eraser | 704 | 59.28% | 97 | 50 |
+| pcb | 602 | 86.64% | 30 | 48 |
+| plastic_nut | 636 | 50.30% | 83 | 81 |
+| switch | 348 | 76.35% | 22 | 61 |
+| usb | 560 | 71.96% | 63 | 43 |
+| zipper | 704 | 90.29% | 14 | 54 |
+
+## Release checks
+
+- Bundle SHA-256 `207105096343c36f301a96e0b1077da15c82d27a76d858be08feff2757493fad`.
+- Chromium exercised real image uploads at 1440 and 390 pixels wide. Single inspection returned the expected score and a ZIP containing the result and a Grad-CAM PNG. Replacing and removing inputs cleared the previous result.
+- A mixed batch returned one normal view, one defective view and one corrupt-file error. On-demand Grad-CAM, CSV export and reset passed.
+- Docker ran as UID 10001 with the model directory mounted read-only. The health endpoint returned `ok`. Private files stay outside the image and Git.
