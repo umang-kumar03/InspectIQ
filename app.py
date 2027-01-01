@@ -50,19 +50,11 @@ RELEASE_SHA256 = "207105096343c36f301a96e0b1077da15c82d27a76d858be08feff2757493f
 def resource(path, expected, modified=None):
     torch.set_num_threads(2)
     if path == "remote":
-        import urllib.request
+        from src.inspectiq.hosting import fetch_bundle
 
-        url = os.environ["BUNDLE_URL"]
-        if not url.startswith("https://"):
-            raise ValueError("HTTPS required")
-        with urllib.request.urlopen(url, timeout=25) as response:
-            blob = response.read(32 * 1024**2 + 1)
-            if (
-                not response.url.startswith("https://")
-                or len(blob) > 32 * 1024**2
-                or hashlib.sha256(blob).hexdigest() != expected
-            ):
-                raise ValueError("Bundle integrity failure")
+        blob = fetch_bundle(
+            os.environ["BUNDLE_URL"], expected, os.getenv("BUNDLE_HF_TOKEN")
+        )
         return load(io.BytesIO(blob))
     blob = Path(path).read_bytes()
     if hashlib.sha256(blob).hexdigest() != expected:

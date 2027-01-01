@@ -129,7 +129,7 @@ docker run --rm -p 127.0.0.1:8501:8501 -v "$PWD/artifacts:/app/artifacts:ro" ins
 
 In another terminal use `curl -fsS http://127.0.0.1:8501/_stcore/health`. A healthy server can still be in preview mode.
 
-**Community Cloud** · Choose [this repository](https://github.com/umang-kumar03/InspectIQ), branch `main`, entry point `app.py`, Python 3.12. Use a private app with authorized viewers. If permitted, supply a short-lived HTTPS signed URL to the bundle as top-level secret `BUNDLE_URL` and its independently verified lowercase SHA-256 as `BUNDLE_SHA256`. Compute it locally with `sha256sum artifacts/bundle.pt`. Never put links or credentials in Git. The app verifies up to 32 MiB in memory. No dataset or training job is needed at startup.
+**Community Cloud** · Choose [this repository](https://github.com/umang-kumar03/InspectIQ), branch `main`, entry point `app.py`, Python 3.12. Use a private app with authorized viewers. For permitted private research hosting, use a private Hugging Face model repository. Set the top-level Streamlit secrets `BUNDLE_URL` (https://huggingface.co/OWNER/REPO/resolve/main/bundle.pt), `BUNDLE_SHA256` (verified lowercase SHA-256) and `BUNDLE_HF_TOKEN` (fine-grained read access to that repository alone). Keep write and dataset tokens out of Streamlit. The stable URL allows fresh downloads after restarts while access remains valid. For other HTTPS signed URLs omit the token and renew the URL before expiry. Compute it locally with `sha256sum artifacts/bundle.pt`. Never put links or credentials in Git. The app verifies up to 32 MiB in memory. No dataset or training job is needed at startup.
 
 ## Repository map
 
