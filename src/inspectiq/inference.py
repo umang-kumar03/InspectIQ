@@ -78,6 +78,31 @@ def load(path):
     return m.eval(), b
 
 
+def review_warning(image, score, threshold):
+    """Advisory capture checks for this release. Never alters the model input."""
+    preview = np.asarray(image.convert("RGB").resize((64, 64)))
+    rim = preview[[0, -1]]
+    reasons = []
+    if min(image.size) < 128:
+        reasons.append("low resolution")
+    if max(image.size) > 1.2 * min(image.size):
+        reasons.append("non-square framing")
+    if preview.std() < 20:
+        reasons.append("little visible detail")
+    if 32 < rim.mean() < 245 or rim.std() > 60:
+        reasons.append("unfamiliar background")
+    messages = []
+    if reasons:
+        messages.append(
+            "Potentially unsupported image ("
+            + ", ".join(reasons)
+            + "). Retake a square, centered view on the part’s usual plain background."
+        )
+    if abs(score - threshold) <= 0.10:
+        messages.append("Score close to the decision threshold. Check another view.")
+    return " ".join(messages)
+
+
 def inspect(model, meta, image, cam=False):
     # Local graph only. No shared hooks or parameter gradients.
     with torch.set_grad_enabled(cam):
@@ -91,6 +116,7 @@ def inspect(model, meta, image, cam=False):
             score=score,
             threshold=meta["threshold"],
             version=meta["version"],
+            warning=review_warning(image, score, meta["threshold"]),
         )
         if not cam:
             return row, None
@@ -116,7 +142,8 @@ def inspect(model, meta, image, cam=False):
 def report(rows):
     out = io.StringIO()
     writer = csv.DictWriter(
-        out, ["filename", "prediction", "score", "threshold", "version", "error"]
+        out,
+        ["filename", "prediction", "score", "threshold", "version", "error", "warning"],
     )
     writer.writeheader()
     for row in rows:

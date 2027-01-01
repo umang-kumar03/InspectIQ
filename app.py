@@ -185,6 +185,9 @@ def panel(label):
 
 
 def verdict(row):
+    if row.get("warning"):
+        st.warning("Manual review recommended. " + row["warning"])
+        st.caption("Raw model prediction")
     bad = row["prediction"] == "Defective"
     st.markdown(
         f'<div class="verdict" style="color:{"#c93242" if bad else "#08785e"}">{"⚠" if bad else "✓"} {row["prediction"]}</div>',
@@ -272,5 +275,5 @@ st.caption(
     "JPEG or PNG · 10 MB and 16 MP per image. Unfamiliar products or views may give unreliable results. A normal view cannot certify the whole part."
 )
 st.caption(
-    "The score is a sigmoid output, not a calibrated probability. Warmer regions influenced the defect score. Grad-CAM is approximate."
+    "Capture checks cannot verify product identity or detect every unfamiliar scene. Even extreme scores need visual confirmation. The score is a sigmoid output, not a calibrated probability. Warmer regions influenced the defect score. Grad-CAM is approximate."
 )

@@ -29,7 +29,9 @@ The 5-block model had the highest validation defect F1. The 3-block model caught
 
 Of 2,272 defective views, the model flagged 1,783 and missed 489. It incorrectly flagged 587 of 3,720 normal views. Human review remains important. The latency comes from the Colab x86_64 CPU benchmark with four threads, batch size one, five warm-ups and 30 timed forwards. It excludes image decoding, Grad-CAM and UI overhead.
 
-The private research deployment uses the trained bundle. A fresh clone opens in preview mode until an authorized bundle is supplied. No restricted data or weights are distributed in this repository.
+Private research deployment requires the trained bundle. A fresh clone opens in preview mode until an authorized bundle is supplied. No restricted data or weights are distributed in this repository.
+
+[Robustness evaluation](docs/robustness.md) · Capture and uncertainty warnings appear in single and batch results and CSV exports. Warnings leave scores and decisions unchanged. Check a second view when prompted.
 
 [Model card](docs/model-card.md) · [Checks and comparison](reports/verification.md) · [Interview notes](docs/interview.md) · [GPU notebook](notebooks/InspectIQ.ipynb)
 
